@@ -1,5 +1,5 @@
 import fastify from 'fastify';
-import { registerUser, loginUser,forgotPasswordUser ,createTransaction, listTransactions, summaryTransactions, transactionsHistory, 
+import { registerUser, loginUser,forgotPasswordUser, resetPasswordUser, createTransaction, listTransactions, summaryTransactions, transactionsHistory, 
     putTransaction, deleteTransaction, createGoal, listGoals, putGoal, deleteGoal} from './service.js';
 import { authHook}  from './authHook.js';
 import rateLimit from '@fastify/rate-limit';

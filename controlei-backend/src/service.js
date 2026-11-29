@@ -76,6 +76,44 @@ export async function forgotPasswordUser(email) {  //função esqueci minha senh
 }
 
 
+export async function resetPasswordUser({token, password}) { //Função para trocar senha do usuario
+    const resetTokenHash = crypto //gera o token e seu hash
+    .createHash('sha256')
+    .update(token)
+    .digest('hex');
+
+    const tokenRecord = await prisma.passwordResetToken.findFirst({
+        where: {
+            resetTokenHash: resetTokenHash,
+            resetTokenExpires: {
+                gt: new Date(),
+            }
+        }
+    })
+    if (!tokenRecord) {
+        throw new Error('Token Invalido ou Expirado');
+    }
+    const saltRounds = Number(process.env.BCRYPT_SALT_ROUNDS) || 10; //número de rounds para o hash da senha
+    const hashedPassword = await bcrypt.hash(password, saltRounds); //hash da senha do usuário
+
+    await prisma.$transaction([ 
+    prisma.user.update ({
+        where: {
+            id: tokenRecord.userId
+        },
+        data: {
+            password_hash: hashedPassword,
+        }
+    }),
+    prisma.passwordResetToken.deleteMany({
+        where: {
+            id:tokenRecord.id,
+        }
+    })
+])
+}
+
+
 export async function createTransaction(transaction) {  
     
     const newTransaction = await prisma.transaction.create ({ //cria uma nova transação
