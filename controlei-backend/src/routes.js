@@ -3,7 +3,8 @@ import { registerUser, loginUser,forgotPasswordUser ,createTransaction, listTran
     putTransaction, deleteTransaction, createGoal, listGoals, putGoal, deleteGoal} from './service.js';
 import { authHook}  from './authHook.js';
 import rateLimit from '@fastify/rate-limit';
-import { z } from 'zod';
+import { z, ZodError } from 'zod';
+import { request } from 'node:http';
 
 
 export async function userRoutes(app) {
@@ -112,6 +113,21 @@ export async function userRoutes(app) {
             return reply.status(500).send({ error: 'Erro ao processar solicitação.' });
         }
     } )
+
+    //Rota para redefinir senha
+    app.post ('/resetPassword', async (request, reply)=> {
+        const resetPasswordSchema = z.object ({
+            token: z.string({ required_error: 'O token é obrigatório' })
+            .trim()
+            .min(1, 'O token não pode estar vazio'),
+            password: z.string().min(6, 'Senha deve ter no mínimo 6 caracteres'),
+        })
+            const { token, password } = resetPasswordSchema.parse(request.body)
+            await resetPasswordUser ({token, password})
+            return reply.status(200).send({
+                message: 'Senha alterada com sucesso!'
+        })
+    })
 }
 
 
