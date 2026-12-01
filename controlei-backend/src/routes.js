@@ -3,7 +3,7 @@ import { registerUser, loginUser,forgotPasswordUser, resetPasswordUser, createTr
     putTransaction, deleteTransaction, createGoal, listGoals, putGoal, deleteGoal} from './service.js';
 import { authHook}  from './authHook.js';
 import rateLimit from '@fastify/rate-limit';
-import { z, ZodError } from 'zod';
+import { config, z, ZodError } from 'zod';
 import { request } from 'node:http';
 
 
@@ -91,7 +91,15 @@ export async function userRoutes(app) {
     })
 
     //Rota para esqueci minha senha
-    app.post ('/forgotPassword', async (request, reply)=>{
+    app.post ('/forgotPassword', {
+        config: {
+            rateLimit: {
+                max: 5,
+                timeWindow: '1 minute'
+            }
+        }
+    },
+        async (request, reply)=>{
 
         const forgotPasswordSchema = z.object ({
              email: z.string({ required_error: 'E-mail obrigatório' }).email('E-mail inválido'),
@@ -104,7 +112,9 @@ export async function userRoutes(app) {
         }
         try {
             const { email } = validation.data;
-            await forgotPasswordUser(email, 'http://localhost:3333/reset-password?token=teste123');
+            
+            const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+            await forgotPasswordUser(email, frontendUrl);
             return reply.status(200).send({
                 message: 'Se o e-mail estiver cadastrado, enviaremos as instruções de recuperação.'
             })
@@ -114,22 +124,54 @@ export async function userRoutes(app) {
         }
     } )
 
-    //Rota para redefinir senha
-    app.post ('/resetPassword', async (request, reply)=> {
+    //Função da rota para redefinir senha
         const resetPasswordSchema = z.object ({
-            token: z.string({ required_error: 'O token é obrigatório' })
+            token: z.
+            string({ required_error: 'O token é obrigatório' })
             .trim()
             .min(1, 'O token não pode estar vazio'),
-            password: z.string().min(6, 'Senha deve ter no mínimo 6 caracteres'),
+            password: z.
+            string({ required_error: 'A senha é obrigatória' })
+            .min(6, 'A senha deve ter no mínimo 6 caracteres')
+            .max(72, 'A senha deve ter no máximo 72 caracteres'),
         })
+    //Rota para redefinir senha
+    app.post ('/resetPassword', {
+        config: {
+            rateLimit: {
+                max: 5,
+                timeWindow: '1 minute'
+            }
+        }
+    },
+    async (request, reply) => {
+        const validation = resetPasswordSchema.safeParse(request.body)
+        if (!validation.success) {
+            const firstError = validation.error.issues[0].message
+            return reply.status(400).send({error: firstError})
+        }
+        try { 
             const { token, password } = resetPasswordSchema.parse(request.body)
             await resetPasswordUser ({token, password})
             return reply.status(200).send({
                 message: 'Senha alterada com sucesso!'
-        })
-    })
+            })
+    } catch (error) {
+         // Erro de validação do Zod
+        if (error instanceof z.ZodError) {
+            return reply.status(400).send({ error: error.message })
+        }
+        // Erros de negócio (ex: Token inválido ou expirado lançados pelo resetPasswordUser)
+        if (error.message === 'Token inválido ou expirado.') {
+            return reply.status(400).send({ message: error.message });
+        }
+        // Outros erros inesperados
+        request.log.error(error)
+         return reply.status(500).send({ message: 'Erro interno no servidor.' });
+    }
+  }
+);
 }
-
 
 export async function transactionRoutes(app) {
     app.addHook ('onRequest', authHook) //adiciona o hook de autenticação para todas as rotas abaixo

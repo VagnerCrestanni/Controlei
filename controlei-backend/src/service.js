@@ -75,9 +75,11 @@ export async function forgotPasswordUser(email) {  //função esqueci minha senh
     await sendForgotPasswordEmail(User.email, resetLink)
 }
 
+//Função para trocar senha do usuario
+export async function resetPasswordUser({token, password}) { 
 
-export async function resetPasswordUser({token, password}) { //Função para trocar senha do usuario
-    const resetTokenHash = crypto //gera o token e seu hash
+    //Gera o hash do token recebido
+    const resetTokenHash = crypto  
     .createHash('sha256')
     .update(token)
     .digest('hex');
@@ -91,7 +93,7 @@ export async function resetPasswordUser({token, password}) { //Função para tro
         }
     })
     if (!tokenRecord) {
-        throw new Error('Token Invalido ou Expirado');
+        throw new Error ('Token inválido ou expirado.');
     }
     const saltRounds = Number(process.env.BCRYPT_SALT_ROUNDS) || 10; //número de rounds para o hash da senha
     const hashedPassword = await bcrypt.hash(password, saltRounds); //hash da senha do usuário

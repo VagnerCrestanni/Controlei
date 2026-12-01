@@ -98,6 +98,12 @@ O desenvolvimento deste projeto proporcionou aprendizados importantes, especialm
 * Uso de **JWT com expiração curta** para limitar o estrago caso um token seja roubado, e de um hook `onRequest` no Fastify para proteger as rotas em um único lugar.
 * Testes manuais de isolamento de dados entre dois usuários, confirmando que um não enxerga as transações do outro.
 * Análise dos trade-offs de segurança ao guardar o token no `localStorage` e decisão consciente de não implementar refresh token neste projeto.
+* **Segurança da Informação**: Estudo sobre as principais formas de ataques contra segurança e codificação pensada, protegendo conta do usuario e recuperação de senha contra:
+     * **Reuso de token (Segurança da transação)**: O mesmo token válido não pode ser reutilizado.
+     * **Token inexistente / alterado (Segurança de hash)**: Mesmo com a senha válida, o token prcisa ser o correto e atual.
+     * **Token expirado (Validação de tempo)**: Após o tempo pré definido o token não tem mais validade e não pode ser utilizado.
+     * **Campos vazios ou ausentes (Validação do Zod)**: Token válido não pode ser vazio ou com espaços em branco.
+     * **Rate Limit (Proteção contra força bruta)**: Proteção de ataques de força bruta, onde depois da 5° tentativa o usuario é bloqueado.
 
 ---
 
@@ -172,6 +178,8 @@ As seguintes funcionalidades já estão implementadas e totalmente estilizadas p
     * Isolamento de dados: cada usuário acessa apenas as próprias transações e metas.
 
 * **Editar e excluir transação e meta:** Incluidos métodos put e delete para transações e metas junto com um novo modal para adicionar e alterar uma meta e transação.
+
+* **Recuperação de Senha**: Caso o usuario esqueça a senha de login, ao selecioanr o botão é enviado no email o link que redireciona para a substituição da senha, função criada com todos os protocolos de segurança.
 ---
 
 ### 🔹 Evoluções Futuras

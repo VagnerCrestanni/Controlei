@@ -147,20 +147,13 @@ Content-Type: application/json
   "email": "teste2@teste.com"
 }
 
-### Testar envio de recuperação de senha
-POST http://localhost:3333/resetPassword
-Content-Type: application/json
-
-{
-  "email": "teste2@teste.com"
-}
 
 ### Teste de sucesso
 POST http://localhost:3333/resetPassword
 Content-Type: application/json
 
 {
-  "token": "c7402d63345a6f69c381f7ac015f8d25bec94a73e6492e6a4a93faf8c499f9f0", //token expirado
+  "token": "", 
   "password": "teste123"
 }
 
@@ -169,6 +162,6 @@ POST http://localhost:3333/resetPassword
 Content-Type: application/json
 
 {
-  "token": "c7402d63345a6f69c381f7ac015f8d25bec94a73e6492e6a4a93faf8c499f9f0", //token expirado
+  "token": "417e934d396004e60e830afb2199c839702e463150e34916414e9e8e83c95c39", 
   "password": "123"
 }
