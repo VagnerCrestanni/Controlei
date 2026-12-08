@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import './Login.css';
 import { useNavigate } from 'react-router-dom';
 import { FiEyeOff, FiEye  } from "react-icons/fi";
-import { loginUser } from '../services/api';
-import Loading from '../Components/loading/loading';
+import { loginUser, forgotPasswordUser } from '../services/api';
+import { Loading, Modal} from '../Components/loading/loading';
 
 const Login = () => {
   const [loginData, setLoginData] = useState({ //estado para dados do formulário de login
@@ -14,14 +14,17 @@ const Login = () => {
 
   const [showPassword, setShowPassword]=useState (false); //estado para mostrar ou ocultar a senha
 
-  const [error, setError] = useState(''); //estado para mensagem de erro
-  const [successMessage, setSuccessMessage] = useState(''); //estado para mensagem de sucesso
+  const [error, setError] = useState(''); 
+  const [successMessage, setSuccessMessage] = useState(''); 
 
-  const [removeLoading, setRemoveLoading] = useState(false); //estado para mostrar o loading
+  const [removeLoading, setRemoveLoading] = useState(false); 
 
-  const navigate=useNavigate(); //estado para redirecionar para a página de dashboard
+  const navigate = useNavigate(); //estado para redirecionar para a página de dashboard
 
   const validarEmail = (loginEmail) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail);
+
+  const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
+  cosnt [recoveryEmail, setRecoveryEmail] = useState('');
 
   const handleLogin = async () => {
     setError(''); //limpa a mensagem de erro antes de validar os campos
@@ -56,6 +59,28 @@ const Login = () => {
       setRemoveLoading(false); //oculta o loading em caso de erro
     }
   };
+
+  //Função para Modal de Esqueci Senha
+  const openForgotModal = () => {
+    setRecoveryEmail(''); 
+    setIsForgotModalOpen(true);
+  }
+
+  const closeForgotModal = () => {
+    setIsForgotModalOpen(false);
+    setRecoveryEmail('');
+  }
+
+  const handleForgotSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await forgotPasswordUser(recoveryEmail); //chama a função importada de api.js
+      alert ('Link de recuperação de senha enviado para o email: ' + recoveryEmail);
+      closeForgotModal();
+    } catch (error) {
+      setError(error.message || 'Erro ao enviar email de recuperação de senha.');
+    }
+  }
 
   return (
     <div className='fundo-login'>
@@ -99,10 +124,10 @@ const Login = () => {
         </span>
         </div>
 
-        <a className="EsqueciSenha__link" href="/Esqueci-Senha">
+        <button type="button" className="EsqueciSenha__link" onClick={openForgotModal}>
           Esqueci minha Senha
-        </a>
-        <br />
+        </button>
+       
         {error && <p style={{ color: 'red' }}>{error}</p>} 
 
         {successMessage && <p style={{ color: 'green' }}>{successMessage}</p>} 
@@ -112,6 +137,24 @@ const Login = () => {
         </button>
         </form>
         {removeLoading && <Loading />}
+       
+          {isForgotModalOpen && (
+            <div className = "modalForgot">
+              <Modal title = "Recuperar Senha" onClose={closeForgotModal}>
+                <form onSubmit={handleForgotSubmit}>
+                  <p>Digite seu email para receber o link de recuperação de senha:</p>
+                  <input
+                    type="email"
+                    placeholder="Email"
+                    value={recoveryEmail}
+                    onChange={(e) => setRecoveryEmail(e.target.value)}
+                  />
+                  <button type="submit" className="btn-Forgot">Enviar</button>
+                </form>
+              </Modal>
+            </div>
+          )}
+        <br />
       </div>
     </div>
     </div>

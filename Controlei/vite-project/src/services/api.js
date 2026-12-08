@@ -35,6 +35,20 @@ export async function loginUser(data) { //Conecta o loginUser do backend com o f
     return result;
 }
 
+//Função para enviar email de recuperação de senha
+export async function forgotPasswordUser(email) {
+    const response = await fetch (`${BASE_URL}/forgotPassword`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ email })
+    });
+    const result = await response.json();
+    if (!response.ok) {
+        throw new Error(result.error || 'Erro ao enviar email de recuperação de senha'); //Se a resposta não for ok, lança um erro com a mensagem do backend
+    }
+    return response.json();
+}
+
 //Chamado para a API
 export async function createTransaction(data) { //Conecta o createTransaction do backend com o front end, passando os dados do formulário para a API
     const response = await fetch(`${BASE_URL}/transactions`, {
