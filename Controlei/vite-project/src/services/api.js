@@ -46,7 +46,7 @@ export async function forgotPasswordUser(email) {
     if (!response.ok) {
         throw new Error(result.error || 'Erro ao enviar email de recuperação de senha'); //Se a resposta não for ok, lança um erro com a mensagem do backend
     }
-    return response.json();
+    return result;
 }
 
 //Chamado para a API

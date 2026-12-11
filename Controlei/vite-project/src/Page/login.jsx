@@ -4,7 +4,9 @@ import './Login.css';
 import { useNavigate } from 'react-router-dom';
 import { FiEyeOff, FiEye  } from "react-icons/fi";
 import { loginUser, forgotPasswordUser } from '../services/api';
-import { Loading, Modal} from '../Components/loading/loading';
+import Loading from '../Components/loading/loading';
+import Modal from '../Components/modal';
+
 
 const Login = () => {
   const [loginData, setLoginData] = useState({ //estado para dados do formulário de login
@@ -12,7 +14,7 @@ const Login = () => {
     password: '',
   });
 
-  const [showPassword, setShowPassword]=useState (false); //estado para mostrar ou ocultar a senha
+  const [showPassword, setShowPassword] = useState (false); //estado para mostrar ou ocultar a senha
 
   const [error, setError] = useState(''); 
   const [successMessage, setSuccessMessage] = useState(''); 
@@ -24,7 +26,8 @@ const Login = () => {
   const validarEmail = (loginEmail) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail);
 
   const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
-  cosnt [recoveryEmail, setRecoveryEmail] = useState('');
+  const [recoveryEmail, setRecoveryEmail] = useState('');
+
 
   const handleLogin = async () => {
     setError(''); //limpa a mensagem de erro antes de validar os campos
@@ -123,10 +126,14 @@ const Login = () => {
             {showPassword ? <FiEye /> : <FiEyeOff />}
         </span>
         </div>
-
-        <button type="button" className="EsqueciSenha__link" onClick={openForgotModal}>
+        
+        <a href="#" className="EsqueciSenha__link" onClick={(e) => {
+          e.preventDefault();
+          openForgotModal();
+        }}>
           Esqueci minha Senha
-        </button>
+        </a>
+        <br />
        
         {error && <p style={{ color: 'red' }}>{error}</p>} 
 
