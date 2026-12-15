@@ -49,6 +49,20 @@ export async function forgotPasswordUser(email) {
     return result;
 }
 
+//Função para resetar a senha do usuário
+export async function resetPasswordUser(token, newPassword) {
+    const response = await fetch(`${BASE_URL}/resetPassword`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ token, newPassword })
+    });
+    const result = await response.json();
+    if (!response.ok) {
+        throw new Error(result.error || 'Erro ao resetar senha'); 
+    }
+    return result;
+}
+
 //Chamado para a API
 export async function createTransaction(data) { //Conecta o createTransaction do backend com o front end, passando os dados do formulário para a API
     const response = await fetch(`${BASE_URL}/transactions`, {

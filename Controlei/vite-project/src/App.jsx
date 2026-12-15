@@ -15,7 +15,7 @@ const App = () => {
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/criar-conta" element={<CreateAccount />} />
-        <Route path="/esqueci-senha" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ForgotPassword />} />
 
         {/* Rotas protegidas com contexto financeiro */}
         <Route element={<FinanceProvider />}>
