@@ -42,7 +42,7 @@ const CreateAccount = () => {
       setRegisterData({ name: '', email: '', password: '', confirmPassword: '' }); //Limpa os campos do formulário
 
       setTimeout(() => {
-        navigate('/'); //Redireciona para a página de login após 2 segundos
+        navigate('/'); 
       }, 1500) //redireciona para a página de login após 1,5 segundos
 
       } catch (error) {

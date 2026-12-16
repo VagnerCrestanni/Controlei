@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import './CreateAccount.css';
 import { FiEyeOff, FiEye  } from "react-icons/fi";
 import { resetPasswordUser } from '../services/api';
 
 const ForgotPassword = () => {
+
+  const navigate = useNavigate(); //Estado para redirecionar para a página de login
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
 
@@ -44,6 +46,11 @@ const ForgotPassword = () => {
       });
       setStatus({ error: '', success: 'Senha redefinida com sucesso!' });
       alert('Sua senha foi redefinida! Você será redirecionado para o login.');
+
+      setTimeout(() => {
+        navigate('/'); 
+      }, 1500) //redireciona para a página de login após 1,5 segundos
+
     } catch (error) {
       setStatus({ error: error.message || 'Erro ao redefinir senha.', success: '' });
     }
@@ -79,15 +86,15 @@ const ForgotPassword = () => {
       {/* Campo de Confirmar Nova Senha */ }
       <div className="senha-container">
         <input
-          type={showConfirmPassword?'text' : 'password'}
+          type={showPassword.confirm?'text' : 'password'}
           placeholder="Confirmar Nova Senha" className="input-style" value={formDataPassword.confirmNewPassword}
           onChange={(e) => setFormDataPassword({...formDataPassword, confirmNewPassword: e.target.value})}
         />
          <span
           className="toggle-senha"
-          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+          onClick={() => setShowPassword({...showPassword, confirm: !showPassword.confirm})}
         >
-          {showConfirmPassword ? <FiEye /> : <FiEyeOff />}
+          {showPassword.confirm ? <FiEye /> : <FiEyeOff />}
         </span>
       </div>
 

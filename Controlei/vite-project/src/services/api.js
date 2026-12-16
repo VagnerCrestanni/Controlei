@@ -50,11 +50,11 @@ export async function forgotPasswordUser(email) {
 }
 
 //Função para resetar a senha do usuário
-export async function resetPasswordUser(token, newPassword) {
+export async function resetPasswordUser(data) {
     const response = await fetch(`${BASE_URL}/resetPassword`, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ token, newPassword })
+        body: JSON.stringify(data)
     });
     const result = await response.json();
     if (!response.ok) {
