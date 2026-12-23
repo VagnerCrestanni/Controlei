@@ -181,6 +181,7 @@
   margin-top: 8px;
 }
 
+/*Estilização dos botões do modal de esqueci senha */
 .btn-Forgot {
   background-color: cornflowerblue;
   color: white;
@@ -193,17 +194,3 @@
   transition: all 0.2s ease;
 }
 
-/*Estilização modalo login*/
-.form-forgot input {
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-}
-
-.form-forgot .btn-Forgot {
-  background-color: #2563eb;
-  border-radius: 8px;
-}
-
-.form-forgot .btn-Forgot:hover {
-  background-color: #1d4ed8;
-}
