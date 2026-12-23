@@ -27,6 +27,7 @@ const Login = () => {
 
   const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
   const [recoveryEmail, setRecoveryEmail] = useState('');
+  const [forgotError, setForgotError] = useState('');
 
 
   const handleLogin = async () => {
@@ -66,22 +67,25 @@ const Login = () => {
   //Função para Modal de Esqueci Senha
   const openForgotModal = () => {
     setRecoveryEmail(''); 
+    setForgotError('');
     setIsForgotModalOpen(true);
   }
 
   const closeForgotModal = () => {
     setIsForgotModalOpen(false);
     setRecoveryEmail('');
+    setForgotError('');
   }
 
   const handleForgotSubmit = async (e) => {
     e.preventDefault();
+    setForgotError('');
     try {
       await forgotPasswordUser(recoveryEmail); //chama a função importada de api.js
       alert ('Link de recuperação de senha enviado para o email: ' + recoveryEmail);
       closeForgotModal();
     } catch (error) {
-      setError(error.message || 'Erro ao enviar email de recuperação de senha.');
+      setForgotError(error.message || 'Erro ao enviar email de recuperação de senha.');
     }
   }
 
@@ -144,10 +148,11 @@ const Login = () => {
         </button>
         </form>
         {removeLoading && <Loading />}
+        </div>
        
           {isForgotModalOpen && (  
               <Modal title = "Recuperar Senha" onClose={closeForgotModal}>
-                <form onSubmit={handleForgotSubmit}>
+                <form className = "form-forgot" onSubmit={handleForgotSubmit}>
                   <p>Digite seu email para receber o link de recuperação de senha:</p>
                   <input
                     type="email"
@@ -155,12 +160,12 @@ const Login = () => {
                     value={recoveryEmail}
                     onChange={(e) => setRecoveryEmail(e.target.value)}
                   />
+                  {forgotError && <p style={{ color: 'red', margin: 0 }}>{forgotError}</p>}
                   <button type="submit" className="btn-Forgot">Enviar</button>
                 </form>
               </Modal>
           )}
         <br />
-      </div>
     </div>
     </div>
   );
