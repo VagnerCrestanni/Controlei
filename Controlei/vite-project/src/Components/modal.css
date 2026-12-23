@@ -180,3 +180,15 @@
   padding: 12px;
   margin-top: 8px;
 }
+
+.btn-Forgot {
+  background-color: cornflowerblue;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}

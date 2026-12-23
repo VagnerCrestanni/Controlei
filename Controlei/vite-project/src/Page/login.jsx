@@ -145,8 +145,7 @@ const Login = () => {
         </form>
         {removeLoading && <Loading />}
        
-          {isForgotModalOpen && (
-            <div className = "modalForgot">
+          {isForgotModalOpen && (  
               <Modal title = "Recuperar Senha" onClose={closeForgotModal}>
                 <form onSubmit={handleForgotSubmit}>
                   <p>Digite seu email para receber o link de recuperação de senha:</p>
@@ -159,7 +158,6 @@ const Login = () => {
                   <button type="submit" className="btn-Forgot">Enviar</button>
                 </form>
               </Modal>
-            </div>
           )}
         <br />
       </div>
